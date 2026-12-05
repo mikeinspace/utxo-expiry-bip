@@ -9,7 +9,9 @@
 
 ## Introduction
 
-What if your bitcoin had to move at least once every 20 years to stay spendable? This draft proposes a deadline for each unspent transaction output (UTXO), including outputs you receive as change. You could reset that UTXO's clock by spending it or sending it back to yourself before the deadline.
+What if every unspent transaction output had a 20-year deadline? The deadline would apply to each unspent transaction output (UTXO), including outputs you receive as change. You could reset that UTXO's clock by spending it or sending it back to yourself before the deadline.
+
+A possible extension would let you reset the clock without moving your bitcoin. You'd use a signed message, based on [BIP 322's Proof of Funds](https://bips.dev/322/#full-proof-of-funds), to prove you can spend that specific UTXO. Bitcoin would need a new rule to recognize the proof and renew the deadline.
 
 If the deadline passes, the holder loses the ability to spend that UTXO. Its value goes into a pool that pays miners over time. The extra payout in any block can be at most as large as the regular block subsidy, which is the new bitcoin miners can earn for producing a block. Any unused balance carries forward.
 
