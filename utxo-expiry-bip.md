@@ -46,13 +46,15 @@ Spending and recreating an output is the renewal mechanism specified by this dra
 
 | Previous pool | Subsidy | Fees | Coinbase outputs | Newly expired | Next pool |
 |---:|---:|---:|---:|---:|---:|
-| 0 | 12.5 | 0 | 12.5 | 100 | 100 |
-| 100 | 12.5 | 1 | 26 | 0 | 87.5 |
-| 87.5 | 12.5 | 1 | 20 | 0 | 81 |
-| 81 | 6.25 | 0 | 12.5 | 0 | 74.75 |
-| 74.75 | 0 | 1 | 1 | 4 | 78.75 |
+| 0 | 3.125 | 0 | 3.125 | 100 | 100 |
+| 100 | 3.125 | 1 | 7.25 | 0 | 96.875 |
+| 96.875 | 3.125 | 1 | 6 | 0 | 95 |
+| 95 | 1.5625 | 0 | 3.125 | 0 | 93.4375 |
+| 93.4375 | 0 | 1 | 1 | 4 | 97.4375 |
 
-Amounts in the table are BTC. In the first row, a 12.5 BTC subsidy and a 100 BTC expiry are hypothetical. With no subsequent expirations, a constant subsidy, and a full claim in each block, the following eight blocks can each pay 25 BTC plus fees. With P = 100 BTC, S = 12.5 BTC and F = 1 BTC, a coinbase claiming 26 BTC plus one satoshi is invalid.
+Amounts in the table are BTC. The first three rows illustrate consecutive blocks using the 3.125 BTC subsidy in effect as of December 2026. The last two rows illustrate separate scenarios at later subsidy levels, with the listed starting balances.
+
+If 100 BTC expires and there are no further expirations or subsidy changes, full claims draw down the pool in 32 blocks. Each block can pay 6.25 BTC plus fees: 3.125 BTC in subsidy and 3.125 BTC from the pool. With a 100 BTC pool and 1 BTC in fees, the maximum coinbase payout is 7.25 BTC. A payout of 7.25 BTC plus one satoshi is invalid.
 
 ## Backward compatibility
 
