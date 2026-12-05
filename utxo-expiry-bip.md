@@ -1,0 +1,73 @@
+    BIP: ?
+    Layer: Consensus (hard fork)
+    Title: UTXO Expiry and Miner Reward Recycling
+    Authors: Mike In Space (@mikeinspace)
+    Status: Draft
+    Type: Specification
+    Assigned: ?
+    License: BSD-2-Clause
+
+## Abstract
+
+This proposal gives Bitcoin's unspent transaction outputs (UTXOs) a finite lifetime. Expired value is removed from the spendable UTXO set and credited to a consensus-tracked balance. Each subsequent block may claim a portion through its coinbase transaction, capped by that block's scheduled subsidy.
+
+## Motivation
+
+A uniform deadline applies regardless of the presumed holder or origin of an output. It allows nodes to remove dormant outputs and recirculates some otherwise dormant value as mining rewards. Dormancy is observable. Loss of the spending keys is generally not. The proposal therefore changes the spending rights of holders who miss a deadline, including holders who can still spend their outputs.
+
+## Specification
+
+All monetary values are integer satoshis. Block heights and monetary sums must be computed without overflow. Ordinary Bitcoin consensus rules continue to apply except where this proposal changes them.
+
+### Lifetime and activation
+
+Let A be the first activation height, L = 1,051,920 blocks and G = 52,560 blocks. At the target block interval, these are approximately twenty years and one year, respectively. A is left unassigned pending deployment design. G and the migration formula below are draft parameters.
+
+A UTXO created at height C >= A expires at C + L. A legacy UTXO created at C < A expires at max(C + L, A + G + (C mod G)). This establishes a minimum notice period after activation and spreads otherwise overdue outputs across a window by original confirmation height. It does not guarantee equal expired value per block. Only outputs in the UTXO set enter this process, so outputs excluded at creation, such as OP_RETURN outputs, contribute nothing.
+
+In a block at the expiry height, the output is already unavailable as an input. A holder can refresh an output by confirming a valid spend before that height and receiving a new output. Normal coinbase maturity, timelocks, and script requirements apply. Outputs whose spending conditions prevent a timely spend can expire.
+
+### Block processing and accounting
+
+Let P be the unclaimed pool at the end of the previous block, initialized to zero at activation. Let E be the sum of the UTXOs expiring at this height. Remove these outputs before validating transaction inputs. Let S be the scheduled subsidy, F the fees from validated non-coinbase transactions, and Cb the sum of all coinbase output values, including outputs provably unspendable at creation.
+
+    limit = min(P, S)
+    require Cb <= S + F + limit
+    recycled = max(0, Cb - S - F)
+    next_pool = P - recycled + E
+
+A miner cannot claim newly expired value until the following block. For accounting, coinbase outputs consume subsidy and fees first. Forgone subsidy or fees never enter the pool. A coinbase output that burns value still counts toward the amount claimed. Recycled value paid to spendable coinbase outputs follows ordinary coinbase maturity. Pool accounting and UTXO expiry must be rolled back together when a block disconnects, including across the activation boundary. Implementations may index outputs by expiry height.
+
+### In-place renewal
+
+Spending and recreating an output is the renewal mechanism specified by this draft. In-place renewal is a proposed extension. BIP 322's Proof of Funds provides a model for proving control of a specific outpoint without spending it. An extension must define a block-committed proof format, script and timelock semantics, and a domain-separated challenge committing to the outpoint and its current expiry height. It must specify how renewal and spending interact within a block, enforce confirmation before expiry, and define how verified renewals change the deadline. BIP 322 by itself neither updates chainstate nor provides these consensus rules.
+
+## Accounting examples
+
+| Previous pool | Subsidy | Fees | Coinbase outputs | Newly expired | Next pool |
+|---:|---:|---:|---:|---:|---:|
+| 0 | 12.5 | 0 | 12.5 | 100 | 100 |
+| 100 | 12.5 | 1 | 26 | 0 | 87.5 |
+| 87.5 | 12.5 | 1 | 20 | 0 | 81 |
+| 81 | 6.25 | 0 | 12.5 | 0 | 74.75 |
+| 74.75 | 0 | 1 | 1 | 4 | 78.75 |
+
+Amounts in the table are BTC. In the first row, a 12.5 BTC subsidy and a 100 BTC expiry are hypothetical. With no subsequent expirations, a constant subsidy, and a full claim in each block, the following eight blocks can each pay 25 BTC plus fees. With P = 100 BTC, S = 12.5 BTC and F = 1 BTC, a coinbase claiming 26 BTC plus one satoshi is invalid.
+
+## Backward compatibility
+
+This is a hard fork. Legacy nodes reject any block paying more than scheduled subsidy plus fees. Upgraded nodes also reject spends of expired outputs that legacy nodes could accept. Activation requires a defined deployment mechanism. Pre-activation UTXO snapshots need a confirmed creation height for each output, and post-activation snapshots need enough authenticated state to reconstruct outstanding expiry deadlines and the pool balance.
+
+## Security considerations
+
+A payout cap prevents one block from claiming an arbitrarily large accumulated balance. Miners may still profit from excluding deadline-sensitive spends or, if introduced, renewals. They may also have incentives to reorganize blocks around large expirations, including to restore or change spends. A deadline near a confirmation boundary exposes holders to ordinary reorg risk. Staggering legacy deadlines reduces the activation cliff, but neither staggering nor the cap eliminates these incentives.
+
+Expiry reduces the number of dormant outputs kept in chainstate. That benefit must be evaluated alongside the cost of tracking and processing deadlines, possible bursts of expiring outputs, and additional transactions from holders refreshing their coins. Wallets would need to track output deadlines and account for timelocks and confirmation delays.
+
+The cap declines with each subsidy halving and becomes zero when the subsidy becomes zero. Any balance remaining then cannot be paid under this specification. This mechanism does not provide a perpetual miner reward.
+
+## Links
+
+- [BIP 3: Updated BIP Process](https://bips.dev/3/)
+- [BIP 322: Generic Signed Message Format](https://bips.dev/322/)
+- [Bitcoin transaction reference](https://developer.bitcoin.org/reference/transactions.html)
