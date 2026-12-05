@@ -9,9 +9,9 @@
 
 ## Introduction
 
-What if a piece of bitcoin had to move at least once every 20 years to stay spendable? This draft proposes a deadline for each chunk of bitcoin you receive, including change you get back from a Bitcoin transaction. You could reset that chunk's clock by spending it or sending it back to yourself before the deadline.
+What if your bitcoin had to move at least once every 20 years to stay spendable? This draft proposes a deadline for each unspent transaction output (UTXO), including outputs you receive as change. You could reset that UTXO's clock by spending it or sending it back to yourself before the deadline.
 
-If the deadline passes, the holder loses the ability to spend that chunk. Its value goes into a pool that pays miners over time. The extra payout in any block can be at most as large as the regular block subsidy, which is the new bitcoin miners can earn for producing a block. Any unused balance carries forward.
+If the deadline passes, the holder loses the ability to spend that UTXO. Its value goes into a pool that pays miners over time. The extra payout in any block can be at most as large as the regular block subsidy, which is the new bitcoin miners can earn for producing a block. Any unused balance carries forward.
 
 The same rule would apply to everyone, with a grace period for bitcoin already in circulation. Bitcoin can tell how long funds have sat untouched. It has no way to tell whether the keys are lost or someone is still holding them in cold storage. Anyone who misses the deadline would lose those funds, even if they still have the keys. Putting this proposal into effect would require a hard fork, a change to Bitcoin's rules that older software would reject once miners claim the extra rewards.
 
