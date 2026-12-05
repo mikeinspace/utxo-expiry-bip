@@ -7,7 +7,7 @@
     Assigned: ?
     License: BSD-2-Clause
 
-## In plain language
+## Introduction
 
 What if a piece of bitcoin had to move at least once every 20 years to stay spendable? This draft proposes a deadline for each chunk of bitcoin you receive, including change you get back from a Bitcoin transaction. You could reset that chunk's clock by spending it or sending it back to yourself before the deadline.
 
